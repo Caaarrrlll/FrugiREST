@@ -108,6 +108,44 @@ the feel of typing and scrolling during bursts.
 8. **WebView2 dominates memory** in both (~6 helper processes). That is the cost of any webview
    stack.
 
+## Follow-up: Tauri prototype on libcurl
+
+After the comparison, the Tauri prototype's HTTP engine was switched from reqwest to libcurl
+(`curl` crate 0.4.51, bundled libcurl 8.22 with the `http2` feature, nghttp2 1.68) to confirm
+the decision below. Design: one thread per request running curl's multi interface; the loop
+reads, batches events (8 ms window, flushed immediately for the response head) and checks a
+cancel flag every 50 ms at most. Body bytes arrive through the write callback into the
+unchanged stream parser.
+
+| Check | Result |
+|---|---|
+| Wire output for a `QUERY` with 3 custom headers | Exactly the typed names (`X-Custom-Case`, `x-lower-case`), plus only `Host` and `Content-Length`. curl's defaults (`Accept`, `Expect`, form `Content-Type`) are suppressed unless the user sets them |
+| Sent-request view | libcurl's debug callback gives the request head byte for byte; shown in the UI |
+| Response header names | Kept exactly as the server sent them (reqwest and Go both normalise them) |
+| Reason phrase | The server's own text from the status line |
+| Cancel during an active stream | Applied ~3 ms after the cancel flag |
+| Cancel while the server is silent | Applied ~9 ms after the flag (bounded by the 50 ms poll) |
+| HTTP version: auto, plain `http://` | HTTP/1.1 |
+| HTTP version: forced 2 on plain `http://` | HTTP/2 via h2c prior knowledge |
+| HTTP version: auto, `https://` | HTTP/2 via ALPN |
+| HTTP version: forced 1.1, `https://` | HTTP/1.1 |
+| 100k NDJSON lines, backend incl. IPC encoding | 258 ms, 48 messages (reqwest: 351 ms, 52) |
+| 50 MB raw body, backend | 156 ms, 12 messages |
+| Release exe / MSI / NSIS | 8.9 / 3.2 / 2.2 MB (reqwest build: 11.6 / 4.4 / 3.1 MB; rustls + aws-lc are gone, TLS is Windows Schannel) |
+| Exe dependencies | Windows system DLLs only; libcurl, nghttp2 and the WebView2 loader are linked in |
+
+UI benchmark on the libcurl build: start to UI ready 357 ms; SSE first item on screen 19 ms,
+server-to-screen avg 25 / max 34 ms; 100k NDJSON burst worst frame 34 ms (0 frames > 50 ms);
+30 s endless stream flat, JS heap back to baseline after cancel.
+
+One regression to tune in Phase 1: on the 50 MB raw body the bigger batches (raw chunks are
+merged per batch) gave 5 frames over 50 ms, against 1 with reqwest. The UI only keeps the last
+1 MB of raw text anyway, so the backend should cap a batch's raw text (for example 256 KB) or
+forward only the tail and save the full body to disk.
+
+HTTP/2 note: with HTTP/2 the server sees lowercase header names. That is required by the
+protocol (RFC 9113), not a library choice; the UI should say so when HTTP/2 is negotiated.
+
 ## Decision
 
 Chosen: **Tauri 2, with libcurl (the `curl` crate) as the HTTP engine** instead of reqwest:
@@ -129,5 +167,6 @@ Chosen: **Tauri 2, with libcurl (the `curl` crate) as the HTTP engine** instead 
   requirement. macOS has a system libcurl; on Linux the `.deb` declares libcurl as a dependency,
   or the `static-curl` feature bundles it (e.g. for AppImage).
 
-Still to confirm before Phase 1: libcurl streaming + cancel through a Tauri `Channel`, the
-`http2` feature build, and building on macOS and Linux.
+Confirmed in the follow-up above: libcurl streaming and cancel through a Tauri `Channel`, and
+the `http2` build. **Parked:** macOS and Linux builds, to revisit once the app is in good shape
+or when a Mac is available.

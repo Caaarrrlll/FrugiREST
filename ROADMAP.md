@@ -66,9 +66,16 @@ Exit: decisions recorded in this file, stack spike kept for reference.
 - [x] Header casing: libcurl (`curl` crate) keeps names exactly as typed in Rust (verified).
 - [x] Stack chosen: **Tauri 2 (Rust) + libcurl**. No end-user drawback: libcurl is linked into
   the exe (no extra DLL or runtime), for both the installer and the portable build.
-- [ ] Confirm libcurl streaming + cancel through a Tauri `Channel`, the `http2` build, macOS/Linux builds.
+- [x] libcurl streaming + cancel through a Tauri `Channel`, and the `http2` build (h2c and TLS/ALPN):
+  confirmed, see the follow-up section of the comparison doc.
+- [ ] **Parked:** macOS and Linux builds. Revisit once the app is in good shape, or when a Mac is
+  available.
 - [x] Name: FrugiREST.
-- [ ] Tool survey, licence.
+- [x] Tool survey: [docs/tool-survey.md](docs/tool-survey.md). No free/local tool has a visual
+  workflow canvas; Insomnia-style response references are the model for no-code chaining.
+- [x] Licence review: [docs/licence-review.md](docs/licence-review.md). All dependencies are compatible
+  with both GPL-3.0-or-later and MPL-2.0.
+- [x] Licence: **GPL-3.0-or-later** (same as the owner's other projects). `LICENSE` added.
 
 ---
 
@@ -278,6 +285,18 @@ Only once there is a real need.
 - CLI runner for CI that runs collections and workflows from the same plain files.
 - Proxy capture (record traffic into a collection).
 - Auto-update channel (opt-in) for installer builds.
+- **Generate model types from a response** (timing: owner decides). After calling an API,
+  export a type that matches the JSON response body, to copy or save to a file:
+  - **Angular / TypeScript:** `interface`.
+  - **.NET (C#):** both `record` and `class` (with properties), user picks.
+  - **Java:** `class` (fields with getters/setters).
+  - Nested objects become their own named types; arrays become typed lists/arrays; `null` or
+    missing values make a field optional/nullable. Names are converted to each language's
+    conventions, with the original JSON name kept through the language's attribute where it
+    differs (e.g. `[JsonPropertyName]`, `@JsonProperty`).
+  - Option to merge several responses (or every item of an array) so fields that appear only
+    sometimes are marked optional.
+  - Later: generate from OpenAPI schemas (Phase 2 imports) instead of a sample response.
 
 ---
 
@@ -399,8 +418,10 @@ can live anywhere.
 
 - **Windows:** MSI or NSIS installer, plus portable zip/exe that keeps data next to the exe
   when a `portable` marker file is present.
-- **macOS:** DMG (signed and notarised when possible).
-- **Linux:** AppImage (portable) plus `.deb`; Flatpak later.
+- **macOS:** DMG (signed and notarised when possible). **Parked** until the app is in good shape or a
+  Mac is available.
+- **Linux:** AppImage (portable) plus `.deb`; Flatpak later. **Parked** with macOS. libcurl: system
+  library for `.deb`, `static-curl` feature for AppImage.
 - Reproducible builds from CI once a repo exists.
 - Code signing: decide in Phase 0 (cost vs SmartScreen / Gatekeeper warnings).
 
@@ -420,6 +441,8 @@ in the spike:
 - UI stays responsive with a 50 MB response body, a 5 MB OpenAPI spec, a space with
   1000+ requests, and a stream running for hours.
 - Heavy work (parsing, pretty-printing, spec import) off the UI thread.
+- Batch stream events to the UI (~8 ms window), and cap raw text per batch (e.g. 256 KB): big
+  raw batches caused 50+ ms frames in the Phase 0 libcurl prototype.
 - Memory: no hard budget, but no growth over time during long streams (bounded buffers).
 
 ### Security
@@ -450,7 +473,10 @@ in the spike:
 | Git sync | Later | Phase 6, environment values always stripped (keys only) |
 | Environment values in shared files | **Decided** | Never: keys only in space folder |
 | Local environment values | **Decided** | `<app folder>/environments.json`, app folder defaults to `%LOCALAPPDATA%\FrugiREST\` (OS equivalent elsewhere), configurable in settings |
-| Phase 0 spike location | **Decided** | This folder, no git yet |
+| Phase 0 spike location | **Decided** | `spikes/`, local only and git-ignored |
 | Scripting | Deferred | Not before Phase 6 |
-| Licence | Open | Open source, copyleft preferred. Candidates: **GPL-3.0-or-later** (strong copyleft), **MPL-2.0** (file-level copyleft, easier for contributors and embedding), AGPL-3.0 (only adds value for network-hosted use, so likely unneeded) |
-| Git repository | Created, empty | https://github.com/Caaarrrlll/FrugiREST; not linked to this folder yet |
+| Licence | **Decided** | **GPL-3.0-or-later**. The owner keeps the copyright and can relicense or split off a separate edition later; contributions from others would need a CLA for that (decide before accepting outside contributions). Dependencies checked: docs/licence-review.md |
+| Git repository | **Created** | https://github.com/Caaarrrlll/FrugiREST (`main`) |
+| Frontend framework | **Decided** | **Angular** (current version, signals, zoneless). Bundle size is not a concern for a desktop app loading from disk; hot paths (stream rows, big bodies) use virtualised lists or plain DOM code |
+| Code editor (bodies, responses) | **Decided** | **CodeMirror 6**: light, renders only visible lines, easy `{{var}}` extensions, `@codemirror/merge` for the import diff. Big responses go to a read-only, capped viewer |
+| Contributions | **Decided** | No CLA. Contributions are licensed GPL-3.0-or-later like the project ("inbound = outbound"), with a DCO sign-off (`git commit -s`). See CONTRIBUTING.md. Consequence: contributed code can only be relicensed with its authors' consent |

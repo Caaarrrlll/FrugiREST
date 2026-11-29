@@ -48,9 +48,11 @@ Bare minimum first. Features are added in phases; see the roadmap.
   heavy work off the UI thread. Low RAM is nice but secondary. Measure it; don't assume it.
 - **Stack (decided):** Tauri 2 (Rust) with libcurl (`curl` crate) as the HTTP engine, so header names are
   sent exactly as typed. Wails v3 evaluated as the alternative; Electron and Odin ruled out.
+- **Frontend (decided):** Angular (signals, zoneless) with CodeMirror 6 as the code editor.
+  Render hot paths (stream rows, big bodies) with virtualised lists or plain DOM code.
 - **Storage:** JSON for app-managed files (faster parsing than YAML). YAML only for files users
   write or import (mock definitions, OpenAPI).
-- **Licence:** open source, copyleft preferred (GPL-3.0-or-later or MPL-2.0, not decided yet).
+- **Licence (decided):** GPL-3.0-or-later (`LICENSE`). Use SPDX `GPL-3.0-or-later` in manifests.
   Every dependency must have a compatible licence.
 - **KISS:** plain functions and data, concrete types. No plugin systems, abstraction layers or
   config for fixed values until a second real implementation exists.
@@ -64,7 +66,9 @@ Bare minimum first. Features are added in phases; see the roadmap.
 
 ## Conventions (until a stack is chosen)
 
-- Docs in Markdown. Keep `ROADMAP.md` the single source of planning truth.
+- Docs in Markdown, British English ("licence" noun, "license" verb; official names keep
+  their spelling, e.g. "GNU General Public License"). Keep `ROADMAP.md` the single source of
+  planning truth.
 - Never write details of the owner's own servers, domains, IPs or network into this project.
   Use placeholders such as `<server-ip>`, `<domain>`, `example.org`.
 - Scripts and Dockerfiles we author: pretty-printed, one command per line, LF for `.sh`,
@@ -72,5 +76,6 @@ Bare minimum first. Features are added in phases; see the roadmap.
 
 ## Open decisions
 
-Tracked in the "Decisions" section of [ROADMAP.md](ROADMAP.md): app name, UI/runtime stack
-(Tauri 2 vs Wails), secrets storage, licence, scripting support.
+Tracked in the "Decisions" section of [ROADMAP.md](ROADMAP.md). Still open: secrets storage,
+code signing, scripting. Contributions: GPL-3.0-or-later with DCO sign-off, no CLA
+([CONTRIBUTING.md](CONTRIBUTING.md)).

@@ -140,8 +140,16 @@ Ease of setup is the main UX goal here; it's what people like most in Postman an
     all environments at once;
   - `{{variable}}` syntax in URL, headers, body and auth, with autocomplete and resolved value
     on hover; unresolved variables highlighted.
-- **Secrets:** variables marked secret are stored outside the space folder (OS keychain or a
-  local, git-ignored file) so spaces can be shared safely.
+- **Secrets:** variables marked secret are stored outside the space folder, so spaces can be
+  shared safely. The user picks the store in settings:
+  - **OS keychain** (default for installed builds): Windows Credential Manager, macOS Keychain,
+    Linux Secret Service, via the `keyring` crate. No password to remember; tied to the user's
+    OS account and machine.
+  - **Local encrypted file** (default for the portable build): in the app folder, encrypted with
+    a key derived from a master password (Argon2id + an AEAD such as XChaCha20-Poly1305), so
+    secrets travel with a portable install. Unlocked once per session.
+  - Switching stores moves the existing secrets across.
+  - The choice is made in the [first-run setup](#first-run-setup) and can be changed in settings.
 - **History:** last N requests per space, local only.
 
 ### App
@@ -149,6 +157,26 @@ Ease of setup is the main UX goal here; it's what people like most in Postman an
 - Basic settings page: app folder location (see [App folder](#app-folder-local-per-user)),
   timeout, follow redirects, TLS verify, proxy (system / manual / none).
 - Packaging: Windows installer + portable exe first, then macOS and Linux.
+
+### First-run setup
+
+Shown once, on the first start of both the installed and the portable build, to gather the
+choices that should not be guessed. Every answer has a sensible default (one click: "Use
+defaults") and can be changed later in settings. Only questions that apply are asked.
+
+- **Secrets store:** OS keychain or local encrypted file. Pre-selected: keychain for the
+  installed build, encrypted file for the portable build. Choosing the encrypted file asks for
+  a master password here.
+- **Spaces folder:** where new spaces (collections and environments) are created. Default
+  `<user Documents>/FrugiREST/spaces/`; portable build: a `spaces` folder next to the exe.
+- Later, when the features exist: offer to import from Postman / Insomnia / an OpenAPI file
+  (Phase 2).
+
+Why in the app and not in the installer: the installer usually runs elevated for a per-machine
+install, while these settings are per user, so answers there would land in the wrong profile
+and other users on the machine would never be asked. A master password must be set and checked
+in the app anyway, silent installs (winget, IT deployment) skip installer pages, and macOS DMG
+and Linux AppImage have none. One in-app setup covers every build.
 
 Exit: the author can replace their current client for REST and streaming work.
 
@@ -403,7 +431,8 @@ can live anywhere.
 }
 ```
 
-- Secrets are not stored here; they go to the secrets store (still open, see Decisions).
+- Secrets are not stored here; they go to the chosen secrets store (OS keychain or encrypted
+  file, see Phase 1).
 - The path of the app folder itself is kept in a small `settings.json` that always stays in the
   default location above, because it can't live inside the folder it points to.
   In portable mode both files sit next to the exe.
@@ -423,7 +452,8 @@ can live anywhere.
 - **Linux:** AppImage (portable) plus `.deb`; Flatpak later. **Parked** with macOS. libcurl: system
   library for `.deb`, `static-curl` feature for AppImage.
 - Reproducible builds from CI once a repo exists.
-- Code signing: decide in Phase 0 (cost vs SmartScreen / Gatekeeper warnings).
+- Code signing: **parked** until the CI build pipelines are set up (cost vs SmartScreen /
+  Gatekeeper warnings).
 
 ### Visual design
 
@@ -465,7 +495,9 @@ in the spike:
 | UI / runtime stack | **Decided** | **Tauri 2** (Rust). Wails v3 was the runner-up; Electron and Odin ruled out. See docs/phase0-stack-comparison.md |
 | HTTP engine | **Decided** | **libcurl** (`curl` crate): exact header casing, removable default headers, wire-level debug output. Must stream and cancel |
 | Storage format | **Decided** | **JSON** (faster parsing); YAML only for user-written mocks and imports |
-| Secrets storage | Open | OS keychain vs local encrypted file |
+| Secrets storage | **Decided** | User choice in the first-run setup (changeable in settings): OS keychain (default when installed) or local encrypted file with a master password (default for portable) |
+| First-run setup | **Decided** | One in-app setup screen on first start, for installed and portable builds alike (not installer pages). Asks: secrets store, spaces folder |
+| Code signing | Parked | Decide when the CI build pipelines are set up |
 | Streaming responses | **Decided** | Phase 1 base requirement (SSE, NDJSON, JSON-seq, raw chunked) |
 | Workflows | Planned | Phase 3: sequential first, visual canvas later |
 | Mock APIs | Planned | Phase 4, YAML definitions, OpenAPI-generated, RAML optional |

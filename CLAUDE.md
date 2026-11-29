@@ -76,6 +76,6 @@ Bare minimum first. Features are added in phases; see the roadmap.
 
 ## Open decisions
 
-Tracked in the "Decisions" section of [ROADMAP.md](ROADMAP.md). Still open: secrets storage,
-code signing, scripting. Contributions: GPL-3.0-or-later with DCO sign-off, no CLA
-([CONTRIBUTING.md](CONTRIBUTING.md)).
+Tracked in the "Decisions" section of [ROADMAP.md](ROADMAP.md). Still open: scripting.
+Parked: code signing (until CI build pipelines). Contributions: GPL-3.0-or-later with DCO
+sign-off, no CLA ([CONTRIBUTING.md](CONTRIBUTING.md)).

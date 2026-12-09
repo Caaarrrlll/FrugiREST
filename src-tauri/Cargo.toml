@@ -1,0 +1,27 @@
+[package]
+name = "frugirest"
+version = "0.1.0"
+description = "Lightweight local-first REST, SOAP and OData API client"
+authors = ["Caaarrrlll"]
+license = "GPL-3.0-or-later"
+repository = "https://github.com/Caaarrrlll/FrugiREST"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[lib]
+name = "frugirest_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.6.3", features = [] }
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+tauri = { version = "2.11.3", features = [] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+strip = true

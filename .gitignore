@@ -1,2 +1,13 @@
 # Phase 0 prototypes: local only, never committed (results in docs/phase0-stack-comparison.md)
 spikes/
+
+# Angular
+/dist
+/out-tsc
+/.angular/cache
+/coverage
+/node_modules
+npm-debug.log
+
+# Local tool state
+.serena/

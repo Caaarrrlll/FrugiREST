@@ -8,7 +8,7 @@ Guidance for Claude Code when working in this folder.
   in `spikes/` (Tauri 2 and Wails v3 spikes, Node test server, UI benchmark). `spikes/` is
   **local only and git-ignored**: the repo is for the production app. Results that matter go
   in [docs/phase0-stack-comparison.md](docs/phase0-stack-comparison.md).
-- **Name:** **FrugiREST**. (The folder and the spikes still use the old working title
+- **Name:** **FrugiREST**. (The spikes in `spikes/` still use the old working title
   `rest-client`.)
 - **Git:** https://github.com/Caaarrrlll/FrugiREST (branch `main`). Commit and push only when
   asked.
@@ -76,6 +76,6 @@ Bare minimum first. Features are added in phases; see the roadmap.
 
 ## Open decisions
 
-Tracked in the "Decisions" section of [ROADMAP.md](ROADMAP.md). Still open: scripting.
-Parked: code signing (until CI build pipelines). Contributions: GPL-3.0-or-later with DCO
+Tracked in the "Decisions" section of [ROADMAP.md](ROADMAP.md). None open.
+Deferred: scripting (not before Phase 6). Parked: code signing (until CI build pipelines). Contributions: GPL-3.0-or-later with DCO
 sign-off, no CLA ([CONTRIBUTING.md](CONTRIBUTING.md)).

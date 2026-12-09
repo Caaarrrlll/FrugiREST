@@ -1,6 +1,6 @@
 # FrugiREST roadmap
 
-Repository: https://github.com/Caaarrrlll/FrugiREST (empty, not yet linked to this folder).
+Repository: https://github.com/Caaarrrlll/FrugiREST (branch `main`).
 
 This is a plan of potential steps, not a commitment. Each phase should ship something usable
 before the next one starts. Order inside a phase is a suggestion.
@@ -507,7 +507,7 @@ in the spike:
 | Local environment values | **Decided** | `<app folder>/environments.json`, app folder defaults to `%LOCALAPPDATA%\FrugiREST\` (OS equivalent elsewhere), configurable in settings |
 | Phase 0 spike location | **Decided** | `spikes/`, local only and git-ignored |
 | Scripting | Deferred | Not before Phase 6 |
-| Licence | **Decided** | **GPL-3.0-or-later**. The owner keeps the copyright and can relicense or split off a separate edition later; contributions from others would need a CLA for that (decide before accepting outside contributions). Dependencies checked: docs/licence-review.md |
+| Licence | **Decided** | **GPL-3.0-or-later**. The owner keeps the copyright of their own code. Contributions come in under the same licence without a CLA (see Contributions below). Dependencies checked: docs/licence-review.md |
 | Git repository | **Created** | https://github.com/Caaarrrlll/FrugiREST (`main`) |
 | Frontend framework | **Decided** | **Angular** (current version, signals, zoneless). Bundle size is not a concern for a desktop app loading from disk; hot paths (stream rows, big bodies) use virtualised lists or plain DOM code |
 | Code editor (bodies, responses) | **Decided** | **CodeMirror 6**: light, renders only visible lines, easy `{{var}}` extensions, `@codemirror/merge` for the import diff. Big responses go to a read-only, capped viewer |

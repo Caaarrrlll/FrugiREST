@@ -70,8 +70,42 @@ meet the snappiness targets. The real differences are header casing (Go keeps it
 doesn't), backend memory (Rust far lower), large raw bodies (Rust ~3.5x faster here) and
 packaging (Tauri builds MSI + NSIS in one command).
 
-Not yet covered: cold start after a reboot, a 1-hour stream memory run, and a human judging
-the feel of typing and scrolling during bursts.
+Not yet covered: cold start after a reboot.
+
+### Hand check (2026-12-09, Tauri libcurl build, release exe)
+
+All passed. Done by hand on the release exe against the Node test server.
+
+| Check | Result |
+|---|---|
+| SSE, 50 events (200 ms apart) | Steady rows; first item on screen 32 ms after send; server-to-screen avg 17 / max 30 ms; clicking a row pretty-prints it |
+| NDJSON burst, 100k lines | No hitching while scrolling or typing in the URL box |
+| Raw 50 MB body | Done in 155 ms, no noticeable stutter |
+| Endless SSE, then cancel | Rows stop at once, stats say cancelled |
+| Typing in a ~1 MB body (plain textarea) | Responsive. Redo with CodeMirror in Phase 1 |
+| Environments: switch, new, duplicate, rename, delete, restart | Fast, and everything kept after restart |
+| Sent request view | Header names exactly as typed; `QUERY` and a body on `GET` sent unchanged |
+| HTTP version | TLS: auto gives HTTP/2, forced HTTP/1.1 gives HTTP/1.1 |
+| Server down | Readable error at once, no hang |
+| Process start to UI ready (warm) | 313-351 ms |
+
+**1-hour memory run** (endless SSE at 10 events/s, about 36,000 events; private memory sampled
+every 5 min):
+
+| Minutes | App (MB) | WebView2, 6 processes (MB) |
+|---|---|---|
+| 0 (idle, before send) | 5.8 | 167.6 |
+| 5 | 5.6 | 205.9 |
+| 30 | 5.9 | 208.6 |
+| 45 | 6.9 | 210.2 |
+| 60 | 6.9 | 209.8 |
+
+Flat: WebView2 rises once as the 1000-row buffer fills, then holds at 209-210 MB for the last
+20 minutes. No steady growth.
+
+UX points found, added to the Phase 1 plan in ROADMAP.md: text selection must stay inside the
+pane it starts in, and an expanded stream row should show its payload in a code block with a
+copy button, below the row info.
 
 ## Findings
 

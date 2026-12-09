@@ -62,7 +62,12 @@ Exit: decisions recorded in this file, stack spike kept for reference.
   bootstrapper).
 - [x] Automated UI benchmark of both: both meet the snappiness targets and are within a few ms
   of each other.
-- [ ] Hand check of feel (typing, scrolling during bursts) and a 1 h stream memory run.
+- [x] Hand check of feel (typing, scrolling during bursts) and a 1 h stream memory run: all
+  passed, memory flat over 1 h (2026-12-09).
+- [ ] Cold start after a reboot (target < 1 s; warm start is ~310-350 ms). Deferred: does not
+  block Phase 1; test the spike when convenient, and the real app once it starts.
+
+**Phase 0 done** (2026-12-09), apart from the deferred cold-start check.
 - [x] Header casing: libcurl (`curl` crate) keeps names exactly as typed in Rust (verified).
 - [x] Stack chosen: **Tauri 2 (Rust) + libcurl**. No end-user drawback: libcurl is linked into
   the exe (no extra DLL or runtime), for both the installer and the portable build.
@@ -103,6 +108,10 @@ Goal: a fast, usable REST client for daily work, including streaming APIs.
 - Status, timings (time to first byte and total), size, headers, cookies.
 - Body: pretty (JSON/XML/HTML), raw, hex, save to file.
 - "Sent request" view showing what actually went on the wire.
+- Text selection stays inside the pane it starts in. Dragging or `Ctrl+A` in the response
+  body never selects labels, stats or other panes. App chrome (toolbars, labels, stats line)
+  is not selectable; only content (bodies, headers, values) is. Found in the Phase 0 hand
+  check.
 
 ### Streaming responses (base requirement)
 
@@ -117,6 +126,9 @@ handle these natively:
 - **NDJSON / JSON Lines** (`application/x-ndjson`, `application/jsonl`): one row per JSON
   object, each expandable and pretty-printed.
 - **JSON text sequences** (`application/json-seq`, RFC 7464): same row view.
+- Expanded stream row: the row info (number, time, event name, id) stays on its own line, and
+  the pretty-printed payload goes below it in a code block with syntax highlighting and a copy
+  button (copies the payload only). Found in the Phase 0 hand check.
 - Raw/plain stream view for anything else (text or hex).
 - Stop/pause the stream, clear the view, keep or drop history; live counters (events, bytes,
   elapsed time).

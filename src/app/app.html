@@ -1,33 +1,77 @@
+@let space = workspace.space();
+@let selected = workspace.selected();
+
 <header class="top-bar">
   <span class="brand">FrugiREST</span>
-  <span class="space" title="Spaces come with the next step">No space open</span>
+
+  @if (renamingSpace() && space) {
+    <input
+      type="text"
+      class="space-name"
+      aria-label="Space name"
+      spellcheck="false"
+      [value]="space.space.name"
+      (keydown)="spaceRenameKey($event)"
+      (blur)="finishSpaceRename($event)"
+      appAutofocus
+    />
+  } @else if (workspace.spaces().length) {
+    <select class="space-picker" aria-label="Space" [value]="space?.path ?? ''" (change)="pickSpace($event)">
+      @for (item of workspace.spaces(); track item.path) {
+        <option [value]="item.path">{{ item.name }}</option>
+      }
+      <option [value]="newSpace">+ New space…</option>
+    </select>
+    @if (space) {
+      <button type="button" class="icon" title="Rename space" (click)="renamingSpace.set(true)">✎</button>
+      <button type="button" class="icon" title="Delete space" (click)="deleteSpace()">×</button>
+    }
+  }
+
   <span class="spacer"></span>
   <select class="environment" aria-label="Environment" disabled title="Environments come later">
     <option>No environment</option>
   </select>
 </header>
 
-<aside class="sidebar">
-  <p class="sidebar-title">Collections</p>
-  <button type="button" class="request-item active">
-    <span class="method">{{ draft().method }}</span>
-    <span class="name">{{ draft().name }}</span>
-  </button>
-</aside>
+@if (workspace.error(); as error) {
+  <div class="error-bar selectable">
+    <span>{{ error }}</span>
+    <button type="button" class="icon" title="Dismiss" (click)="workspace.error.set(null)">×</button>
+  </div>
+}
+
+<app-sidebar />
 
 <main class="work">
-  <app-request-pane
-    [(draft)]="draft"
-    [running]="response()?.running() ?? false"
-    (send)="send()"
-    (cancel)="cancel()"
-  />
-  <div
-    class="divider"
-    role="separator"
-    aria-orientation="vertical"
-    aria-label="Resize panes"
-    (pointerdown)="startResize($event)"
-  ></div>
-  <app-response-pane [state]="response()" />
+  @if (selected) {
+    <app-request-pane
+      [draft]="selected.request"
+      (draftChange)="workspace.updateRequest($event)"
+      [running]="response()?.running() ?? false"
+      (send)="send()"
+      (cancel)="cancel()"
+    />
+    <div
+      class="divider"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Resize panes"
+      (pointerdown)="startResize($event)"
+    ></div>
+    <app-response-pane [state]="response()" />
+  } @else if (!workspace.loaded()) {
+    <div class="welcome"></div>
+  } @else if (!space) {
+    <div class="welcome">
+      <h1>Welcome to FrugiREST</h1>
+      <p>A space holds your controllers, requests and environments, as plain files.</p>
+      <p class="dim">New spaces go to {{ workspace.spacesFolder() }}</p>
+      <button type="button" class="primary" (click)="createFirstSpace()">Create a space</button>
+    </div>
+  } @else {
+    <div class="welcome">
+      <p class="dim">Select a request, or add one to a controller with +.</p>
+    </div>
+  }
 </main>

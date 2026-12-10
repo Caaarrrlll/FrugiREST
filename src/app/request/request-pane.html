@@ -61,10 +61,17 @@
       />
     }
     @case ('body') {
+      @if (lockedBody()) {
+        <p class="warning">
+          This request has a {{ lockedBody() }} body, which can't be edited here yet. It is kept
+          unchanged in the file.
+        </p>
+      }
       <div class="body-bar">
         <select
           aria-label="Body type"
           [value]="bodyChoice()"
+          [disabled]="!!lockedBody()"
           (change)="setBodyChoice($any(text($event)))"
         >
           <option value="none">No body</option>

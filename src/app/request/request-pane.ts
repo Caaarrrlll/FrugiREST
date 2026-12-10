@@ -16,7 +16,7 @@ import {
   METHODS,
   NameValue,
   RawLanguage,
-  RequestDraft,
+  Request,
   StreamMode,
 } from '../model';
 import { NameValueTable } from './name-value-table';
@@ -35,7 +35,7 @@ const BODY_UNUSUAL = ['GET', 'HEAD', 'DELETE', 'OPTIONS'];
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RequestPane {
-  readonly draft = model.required<RequestDraft>();
+  readonly draft = model.required<Request>();
   readonly running = input(false);
   readonly send = output<void>();
   readonly cancel = output<void>();
@@ -46,6 +46,12 @@ export class RequestPane {
   protected readonly enabledHeaders = computed(
     () => this.draft().headers.filter((row) => row.enabled && row.name.trim()).length,
   );
+
+  /** Body types saved in the file that this editor can't change yet (form, multipart, file). */
+  protected readonly lockedBody = computed(() => {
+    const type = this.draft().body.type;
+    return type === 'none' || type === 'raw' ? null : type;
+  });
 
   protected readonly bodyChoice = computed<BodyChoice>(() => {
     const body = this.draft().body;
@@ -65,7 +71,7 @@ export class RequestPane {
       : '';
   });
 
-  protected update(change: Partial<RequestDraft>): void {
+  protected update(change: Partial<Request>): void {
     this.draft.update((draft) => ({ ...draft, ...change }));
   }
 

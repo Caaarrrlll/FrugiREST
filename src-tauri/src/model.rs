@@ -67,7 +67,7 @@ pub struct VariableKey {
 pub struct FolderFile {
     #[serde(default = "schema_version")]
     pub schema_version: u32,
-    /// Display name. Empty for the collections root.
+    /// Display name. Empty means the folder's own name (and is always empty for the root).
     #[serde(default)]
     pub name: String,
     /// Child controller files and folders, by file name, in display order. Children not
@@ -262,6 +262,52 @@ impl Default for LocalValuesFile {
         Self {
             schema_version: SCHEMA_VERSION,
             spaces: BTreeMap::new(),
+        }
+    }
+}
+
+/// `<app folder>/settings.json`: app settings, local per user. More fields come with the
+/// settings page.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SettingsFile {
+    #[serde(default = "schema_version")]
+    pub schema_version: u32,
+    /// Folder of the space that was open last, reopened on start.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_space: Option<String>,
+}
+
+impl Default for SettingsFile {
+    fn default() -> Self {
+        Self {
+            schema_version: SCHEMA_VERSION,
+            last_space: None,
+        }
+    }
+}
+
+impl FolderFile {
+    /// An empty folder file. An empty `name` means "use the folder's own name".
+    pub fn new(name: &str) -> Self {
+        Self {
+            schema_version: SCHEMA_VERSION,
+            name: name.to_string(),
+            order: Vec::new(),
+            headers: Vec::new(),
+            auth: Auth::Inherit,
+        }
+    }
+}
+
+impl ControllerFile {
+    pub fn new(name: &str) -> Self {
+        Self {
+            schema_version: SCHEMA_VERSION,
+            name: name.to_string(),
+            headers: Vec::new(),
+            auth: Auth::Inherit,
+            requests: Vec::new(),
         }
     }
 }

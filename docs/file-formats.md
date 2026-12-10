@@ -156,7 +156,24 @@ Secret values are not stored here.
 
 `environments` is keyed by environment file stem, then by variable key.
 
+### `settings.json`
+
+App settings. For now it only remembers the space that was open last (its folder path), so
+the app reopens it on start.
+
+```json
+{
+  "schemaVersion": 1,
+  "lastSpace": "C:\\Users\\<user>\\Documents\\FrugiREST\\spaces\\Document-System"
+}
+```
+
+### Data folder override (tests and development)
+
+When the `FRUGIREST_DATA_DIR` environment variable is set, the app uses `<dir>/spaces` for
+spaces and `<dir>/app` as the app folder, and leaves the real folders alone.
+
 ## Not decided yet
 
-- Settings, history and secrets-store files: defined with those features.
+- Other settings, history and secrets-store files: defined with those features.
 - Disabled query parameters: for now the URL is the only source of query parameters.

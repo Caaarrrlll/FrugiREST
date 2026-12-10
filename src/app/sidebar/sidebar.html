@@ -1,0 +1,84 @@
+@let space = workspace.space();
+
+<div class="head">
+  <span class="title">Collections</span>
+  @if (space) {
+    <button type="button" class="icon" title="New controller" (click)="addController('')">+</button>
+    <button type="button" class="icon" title="New folder" (click)="addFolder('')">⊞</button>
+  }
+</div>
+
+@if (space && space.problems.length) {
+  <div class="problems selectable" title="These files were left untouched">
+    @for (problem of space.problems; track $index) {
+      <p>{{ problem }}</p>
+    }
+  </div>
+}
+
+<div
+  class="tree"
+  [class.drop-root]="dropTarget() === ''"
+  (dragover)="dragOver(null, $event)"
+  (drop)="drop(null, $event)"
+>
+  @for (row of rows(); track key(row)) {
+    @let rowKey = key(row);
+    <div
+      class="row {{ row.kind }}"
+      [class.selected]="row.kind === 'request' && row.id === workspace.selectedId()"
+      [class.drop]="dropTarget() === rowKey"
+      [style.padding-left.rem]="0.5 + row.depth * 0.9"
+      draggable="true"
+      (dragstart)="dragStart(row, $event)"
+      (dragend)="dragEnd()"
+      (dragover)="dragOver(row, $event)"
+      (drop)="drop(row, $event)"
+      (click)="activate(row)"
+      (dblclick)="renaming.set(rowKey)"
+    >
+      @if (row.kind === 'request') {
+        <span class="method">{{ row.method }}</span>
+      } @else {
+        <span class="caret">{{ row.collapsed ? '▸' : '▾' }}</span>
+      }
+
+      @if (renaming() === rowKey) {
+        <input
+          type="text"
+          class="rename"
+          spellcheck="false"
+          [value]="row.name"
+          (click)="$event.stopPropagation()"
+          (keydown)="renameKey($event)"
+          (blur)="finishRename(row, $event)"
+          appAutofocus
+        />
+      } @else {
+        <span class="name" [title]="row.name">{{ row.name }}</span>
+      }
+
+      <span class="actions" (click)="$event.stopPropagation()">
+        @switch (row.kind) {
+          @case ('folder') {
+            <button type="button" class="icon" title="New controller" (click)="addController(row.path)">+</button>
+            <button type="button" class="icon" title="New folder" (click)="addFolder(row.path)">⊞</button>
+          }
+          @case ('controller') {
+            <button type="button" class="icon" title="New request" (click)="addRequest(row)">+</button>
+          }
+        }
+        <button type="button" class="icon" title="Rename" (click)="renaming.set(rowKey)">✎</button>
+        <button type="button" class="icon" title="Duplicate" (click)="duplicate(row)">⧉</button>
+        <button type="button" class="icon" title="Delete" (click)="remove(row)">×</button>
+      </span>
+    </div>
+  } @empty {
+    @if (space) {
+      <div class="empty">
+        <p>No controllers yet.</p>
+        <button type="button" (click)="addController('')">New controller</button>
+      </div>
+    }
+  }
+</div>

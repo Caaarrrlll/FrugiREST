@@ -104,7 +104,12 @@ Goal: a fast, usable REST client for daily work, including streaming APIs.
   that open into highlighted JSON with a copy button, headers, sent request.
 - [ ] Rest of the request/response features: params table, form/multipart/file bodies, auth,
   pretty XML/HTML, hex view, save body to file, tee stream to file, SSE auto-reconnect.
-- [ ] Spaces and collections on disk.
+- [x] Spaces and collections on disk: space picker in the top bar (create, rename, delete,
+  last space remembered in `settings.json`), collection tree in the sidebar (controllers,
+  folders and requests: add, rename, duplicate, delete to the Recycle Bin, drag to reorder or
+  move), edits save automatically. Inherited folder and controller headers are sent. Files
+  that fail to load are listed and left untouched. `FRUGIREST_DATA_DIR` points the app at
+  another data folder for tests and development.
 - [ ] Environments and `{{variables}}`.
 - [ ] Secrets store and first-run setup.
 - [ ] Settings and packaging.

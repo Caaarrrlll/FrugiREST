@@ -1,0 +1,84 @@
+@let response = state();
+
+@if (!response) {
+  <div class="placeholder">
+    <p>Send a request to see the response here.</p>
+    <p class="hint">Ctrl+Enter sends from anywhere in the request.</p>
+  </div>
+} @else {
+  @let head = response.head();
+  @let end = response.end();
+
+  <div class="status-bar">
+    @if (head) {
+      <span class="status {{ statusClass(head.status) }}">{{ head.status }} {{ head.reason }}</span>
+      <span>{{ head.version }}</span>
+      <span title="Time to first byte">TTFB {{ ms(head.ttfbMs) }}</span>
+    }
+    <span title="Total time">{{ ms(elapsedMs()) }}</span>
+    <span>{{ size(response.bytes()) }}</span>
+    @if (head && head.mode !== 'raw') {
+      <span>{{ response.rowCount() }} {{ head.mode === 'sse' ? 'events' : 'records' }}</span>
+    }
+    @if (end?.outcome === 'cancelled') {
+      <span class="badge">cancelled</span>
+    }
+    @if (response.running()) {
+      <span class="badge live">{{ head ? 'streaming' : 'sending' }}</span>
+    }
+  </div>
+
+  @if (end?.outcome === 'failed') {
+    <p class="error selectable">{{ end?.error }}</p>
+  }
+
+  <nav class="tabs">
+    <button type="button" [class.active]="tab() === 'body'" (click)="tab.set('body')">Body</button>
+    <button type="button" [class.active]="tab() === 'headers'" (click)="tab.set('headers')">
+      Headers
+      @if (head) {
+        <span class="count">{{ head.headers.length }}</span>
+      }
+    </button>
+    <button type="button" [class.active]="tab() === 'sent'" (click)="tab.set('sent')">
+      Sent request
+    </button>
+
+    @if (tab() === 'body' && canPretty()) {
+      <span class="spacer"></span>
+      <button type="button" class="toggle" (click)="togglePretty()">
+        {{ pretty() === null ? 'Pretty' : 'Raw' }}
+      </button>
+    }
+  </nav>
+
+  <div class="tab-body">
+    @switch (tab()) {
+      @case ('body') {
+        @if (head && head.mode !== 'raw') {
+          <app-stream-rows [rows]="response.rows()" [running]="response.running()" />
+        } @else if (pretty() !== null) {
+          <app-code-editor [value]="pretty() ?? ''" [language]="'json'" [readOnly]="true" />
+        } @else {
+          @if (response.rawStart > 0) {
+            <p class="note">Showing the last {{ maxRawMb }} MB; earlier output was dropped.</p>
+          }
+          <app-raw-viewer [state]="response" [language]="language()" />
+        }
+      }
+      @case ('headers') {
+        <table class="headers selectable">
+          @for (pair of head?.headers ?? []; track $index) {
+            <tr>
+              <th>{{ pair[0] }}</th>
+              <td>{{ pair[1] }}</td>
+            </tr>
+          }
+        </table>
+      }
+      @case ('sent') {
+        <pre class="sent selectable">{{ response.sent() || 'Nothing sent yet.' }}</pre>
+      }
+    }
+  </div>
+}

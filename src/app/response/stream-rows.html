@@ -1,0 +1,28 @@
+<div class="list" #list (scroll)="onScroll()">
+  @for (row of rows(); track row.n) {
+    @let opened = open().get(row.n);
+    <div class="row" [class.opened]="opened">
+      <button type="button" class="info" (click)="toggle(row)">
+        <span class="n">#{{ row.n }}</span>
+        <span class="time">{{ row.time }}</span>
+        @if (row.label) {
+          <span class="label">{{ row.label }}</span>
+        }
+        @if (!opened) {
+          <span class="preview">{{ preview(row.text) }}</span>
+        }
+      </button>
+
+      @if (opened) {
+        <div class="payload">
+          <button type="button" class="copy" (click)="copy(row.n, opened.text)">
+            {{ copied() === row.n ? 'Copied' : 'Copy' }}
+          </button>
+          <pre class="selectable"><code>@if (opened.spans) {@for (span of opened.spans; track $index) {<span [class]="span.cls">{{ span.text }}</span>}} @else {<span>{{ opened.text }}</span>}</code></pre>
+        </div>
+      }
+    </div>
+  } @empty {
+    <p class="empty">Waiting for events…</p>
+  }
+</div>

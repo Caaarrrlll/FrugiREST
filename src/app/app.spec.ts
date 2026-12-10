@@ -8,16 +8,13 @@ describe('App', () => {
     }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render title', async () => {
+  it('shows the request line and an empty response pane', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('FrugiREST');
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector<HTMLInputElement>('input.method')?.value).toBe('GET');
+    expect(element.querySelector('button.primary')?.textContent).toContain('Send');
+    expect(element.textContent).toContain('Send a request to see the response here.');
   });
 });

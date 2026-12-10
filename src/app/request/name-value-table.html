@@ -1,0 +1,41 @@
+<table>
+  @for (row of shown(); track $index; let last = $last) {
+    <tr [class.disabled]="!row.enabled" [class.blank]="last">
+      <td class="check">
+        @if (!last) {
+          <input
+            type="checkbox"
+            [checked]="row.enabled"
+            (change)="edit($index, { enabled: checked($event) })"
+            aria-label="Enabled"
+          />
+        }
+      </td>
+      <td>
+        <input
+          type="text"
+          spellcheck="false"
+          [value]="row.name"
+          [placeholder]="namePlaceholder()"
+          (input)="edit($index, { name: text($event) })"
+        />
+      </td>
+      <td>
+        <input
+          type="text"
+          spellcheck="false"
+          [value]="row.value"
+          [placeholder]="valuePlaceholder()"
+          (input)="edit($index, { value: text($event) })"
+        />
+      </td>
+      <td class="remove">
+        @if (!last) {
+          <button type="button" class="icon" (click)="remove($index)" aria-label="Remove row">
+            ×
+          </button>
+        }
+      </td>
+    </tr>
+  }
+</table>

@@ -1,16 +1,38 @@
-/* App-wide styles */
+/* App-wide styles. Dark theme for now; a light theme comes in Phase 3. */
 
 :root {
-  color-scheme: dark light;
-  font-family: system-ui, sans-serif;
+  color-scheme: dark;
+
+  --bg: #1e1f22;
+  --surface-sunken: #191a1c;
+  --surface-raised: #26272b;
+  --surface-hover: #2e3035;
+  --border: #34363b;
+  --text: #d8dadf;
+  --text-dim: #8b8f98;
+  --accent: #7aa2f7;
+  --ok: #73c991;
+  --warn: #e0af68;
+  --error: #f7768e;
+
+  --radius: 4px;
+  --font-ui: system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --font-size-code: 13px;
+
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
 }
 
 body {
   margin: 0;
+  overflow: hidden;
 }
 
-/* App chrome is not selectable; content panes opt back in with .selectable,
-   so a drag selection never runs across labels, toolbars or other panes. */
+/* App chrome is not selectable; content opts back in with .selectable, so a drag selection
+   never runs across labels, toolbars or other panes. */
 body {
   user-select: none;
 }
@@ -19,4 +41,128 @@ body {
 input,
 textarea {
   user-select: text;
+}
+
+/* ---- Controls ---- */
+
+input,
+select,
+button {
+  font: inherit;
+  color: var(--text);
+}
+
+input[type='text'],
+select {
+  box-sizing: border-box;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-sunken);
+}
+
+input[type='text']:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+button {
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: var(--surface-hover);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #11131a;
+  font-weight: 600;
+}
+
+button.primary:hover:not(:disabled) {
+  background: #94b4fa;
+}
+
+button.cancel {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+button.icon {
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+}
+
+/* ---- Tabs (request and response panes) ---- */
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.tabs > button {
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--text-dim);
+}
+
+.tabs > button.active {
+  border-bottom-color: var(--accent);
+  color: var(--text);
+}
+
+.tabs > button.toggle {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.15rem 0.6rem;
+}
+
+.tabs .count {
+  margin-left: 0.3rem;
+  font-size: 0.8em;
+  color: var(--accent);
+}
+
+/* ---- Static JSON highlighting (lezer classHighlighter) ---- */
+
+.tok-propertyName {
+  color: #7aa2f7;
+}
+
+.tok-string {
+  color: #9ece6a;
+}
+
+.tok-number {
+  color: #ff9e64;
+}
+
+.tok-bool,
+.tok-null,
+.tok-keyword {
+  color: #bb9af7;
+}
+
+.tok-punctuation {
+  color: var(--text-dim);
 }

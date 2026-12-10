@@ -1,0 +1,127 @@
+@let request = draft();
+
+<form class="line" (submit)="$event.preventDefault(); running() ? cancel.emit() : send.emit()">
+  <input
+    class="method"
+    type="text"
+    list="methods"
+    spellcheck="false"
+    aria-label="Method"
+    [value]="request.method"
+    (input)="update({ method: text($event) })"
+  />
+  <datalist id="methods">
+    @for (method of methods; track method) {
+      <option [value]="method"></option>
+    }
+  </datalist>
+
+  <input
+    class="url"
+    type="text"
+    spellcheck="false"
+    aria-label="URL"
+    placeholder="https://example.org/api"
+    [value]="request.url"
+    (input)="update({ url: text($event) })"
+  />
+
+  @if (running()) {
+    <button type="submit" class="cancel">Cancel</button>
+  } @else {
+    <button type="submit" class="primary" [disabled]="!request.url.trim()">Send</button>
+  }
+</form>
+
+<nav class="tabs">
+  <button type="button" [class.active]="tab() === 'headers'" (click)="tab.set('headers')">
+    Headers
+    @if (enabledHeaders()) {
+      <span class="count">{{ enabledHeaders() }}</span>
+    }
+  </button>
+  <button type="button" [class.active]="tab() === 'body'" (click)="tab.set('body')">
+    Body
+    @if (bodyChoice() !== 'none') {
+      <span class="count">{{ bodyChoice() }}</span>
+    }
+  </button>
+  <button type="button" [class.active]="tab() === 'options'" (click)="tab.set('options')">
+    Options
+  </button>
+</nav>
+
+<div class="tab-body">
+  @switch (tab()) {
+    @case ('headers') {
+      <app-name-value-table
+        [rows]="request.headers"
+        (rowsChange)="setHeaders($event)"
+        namePlaceholder="Header"
+      />
+    }
+    @case ('body') {
+      <div class="body-bar">
+        <select
+          aria-label="Body type"
+          [value]="bodyChoice()"
+          (change)="setBodyChoice($any(text($event)))"
+        >
+          <option value="none">No body</option>
+          <option value="json">JSON</option>
+          <option value="xml">XML</option>
+          <option value="text">Text</option>
+        </select>
+        @if (bodyWarning()) {
+          <span class="warning">{{ bodyWarning() }}</span>
+        }
+      </div>
+      @if (bodyChoice() !== 'none') {
+        <app-code-editor
+          [value]="bodyText()"
+          [language]="$any(bodyChoice())"
+          (valueChange)="setBodyText($event)"
+        />
+      }
+    }
+    @case ('options') {
+      <div class="options">
+        <label>
+          HTTP version
+          <select [value]="request.options.httpVersion" (change)="setHttpVersion(text($event))">
+            <option value="auto">Auto (HTTP/2 over TLS, else HTTP/1.1)</option>
+            <option value="http1.1">HTTP/1.1</option>
+            <option value="http2">HTTP/2 (h2c over plain HTTP)</option>
+          </select>
+        </label>
+        <label>
+          Response view
+          <select
+            [value]="request.options.streamMode ?? 'auto'"
+            (change)="setStreamMode(text($event))"
+          >
+            <option value="auto">Auto (from Content-Type)</option>
+            <option value="raw">Raw</option>
+            <option value="sse">Server-sent events</option>
+            <option value="ndjson">NDJSON / JSON Lines</option>
+            <option value="json-seq">JSON text sequences</option>
+          </select>
+        </label>
+        <label class="check">
+          <input
+            type="checkbox"
+            [checked]="request.options.verifyTls !== false"
+            (change)="setVerifyTls(checked($event))"
+          />
+          Verify TLS certificates
+        </label>
+        @if (request.options.verifyTls === false) {
+          <p class="warning">
+            Certificate checks are off for this request: anyone on the network path could read or
+            change it.
+          </p>
+        }
+      </div>
+    }
+  }
+</div>

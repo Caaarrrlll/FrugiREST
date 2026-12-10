@@ -1,0 +1,118 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.placeholder {
+  margin: auto;
+  text-align: center;
+  color: var(--text-dim);
+}
+
+.hint {
+  font-size: 0.85em;
+}
+
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.9em;
+  color: var(--text-dim);
+}
+
+.status {
+  font-weight: 600;
+}
+
+.status-ok {
+  color: var(--ok);
+}
+
+.status-redirect {
+  color: var(--accent);
+}
+
+.status-warn {
+  color: var(--warn);
+}
+
+.status-error {
+  color: var(--error);
+}
+
+.badge {
+  padding: 0 0.4rem;
+  border-radius: var(--radius);
+  background: var(--surface-raised);
+}
+
+.live {
+  color: var(--accent);
+}
+
+.error {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--error);
+  border-bottom: 1px solid var(--border);
+}
+
+.note {
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.85em;
+  color: var(--warn);
+}
+
+.spacer {
+  flex: 1;
+}
+
+.tab-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.tab-body > app-code-editor,
+.tab-body > app-raw-viewer,
+.tab-body > app-stream-rows {
+  flex: 1;
+}
+
+.headers {
+  border-collapse: collapse;
+  margin: 0.5rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+}
+
+.headers th,
+.headers td {
+  padding: 0.2rem 1rem 0.2rem 0;
+  text-align: left;
+  vertical-align: top;
+  word-break: break-all;
+}
+
+.headers th {
+  font-weight: normal;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.sent {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-code);
+  white-space: pre-wrap;
+}

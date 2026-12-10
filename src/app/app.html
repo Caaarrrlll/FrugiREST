@@ -1,4 +1,33 @@
-<main class="shell">
-  <h1>FrugiREST</h1>
-  <p>Phase 1 scaffold.</p>
+<header class="top-bar">
+  <span class="brand">FrugiREST</span>
+  <span class="space" title="Spaces come with the next step">No space open</span>
+  <span class="spacer"></span>
+  <select class="environment" aria-label="Environment" disabled title="Environments come later">
+    <option>No environment</option>
+  </select>
+</header>
+
+<aside class="sidebar">
+  <p class="sidebar-title">Collections</p>
+  <button type="button" class="request-item active">
+    <span class="method">{{ draft().method }}</span>
+    <span class="name">{{ draft().name }}</span>
+  </button>
+</aside>
+
+<main class="work">
+  <app-request-pane
+    [(draft)]="draft"
+    [running]="response()?.running() ?? false"
+    (send)="send()"
+    (cancel)="cancel()"
+  />
+  <div
+    class="divider"
+    role="separator"
+    aria-orientation="vertical"
+    aria-label="Resize panes"
+    (pointerdown)="startResize($event)"
+  ></div>
+  <app-response-pane [state]="response()" />
 </main>

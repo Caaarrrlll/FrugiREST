@@ -95,8 +95,15 @@ Goal: a fast, usable REST client for daily work, including streaming APIs.
 - [x] HTTP engine (libcurl): any method with a body, exact headers, wire view, HTTP/1.1, h2c
   and HTTP/2 over TLS, streaming (SSE, NDJSON, JSON-seq, raw), cancel, 8 ms batching with a
   256 KB cap per batch (the transfer pauses until a full batch is sent). Live tests in CI.
-- [ ] UI layout (sidebar, request pane, response pane, environment switcher).
-- [ ] Single request and response, including streaming, in the real UI.
+- [x] UI layout: top bar, sidebar, request and response panes side by side with a draggable
+  divider (dark theme; environment switcher is a placeholder until environments exist).
+- [x] Single request and response in the real UI: method (free text with suggestions), URL,
+  headers table, raw JSON/XML/text body in CodeMirror, HTTP version / stream mode / TLS
+  options, Send/Cancel (Ctrl+Enter). Response: status bar with live counters, raw body
+  streamed into CodeMirror (last 4 MB kept), pretty JSON, SSE/NDJSON rows (last 1000 kept)
+  that open into highlighted JSON with a copy button, headers, sent request.
+- [ ] Rest of the request/response features: params table, form/multipart/file bodies, auth,
+  pretty XML/HTML, hex view, save body to file, tee stream to file, SSE auto-reconnect.
 - [ ] Spaces and collections on disk.
 - [ ] Environments and `{{variables}}`.
 - [ ] Secrets store and first-run setup.

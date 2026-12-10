@@ -1,7 +1,7 @@
 # File formats
 
 How FrugiREST stores spaces and local values on disk. A complete example space is in
-[examples/users-api/](examples/users-api/), with matching local values in
+[examples/Document-System/](examples/Document-System/), with matching local values in
 [examples/app-folder/](examples/app-folder/). Those files are also the test fixtures
 (`src-tauri/tests/file_formats.rs`): each must load and save back byte-for-byte unchanged.
 The Rust types in `src-tauri/src/model.rs` are the definitive reference.
@@ -17,30 +17,42 @@ The Rust types in `src-tauri/src/model.rs` are the definitive reference.
 - Saving is atomic: the file is written to `<name>.tmp` and then renamed over the original.
 - Optional settings that are unset are left out rather than written as `null`.
 
+## Names and ids
+
+- **File and folder names** come from display names: spaces become hyphens, characters that
+  are not allowed in file names (`<>:"/\|?*` and control characters) are removed, and capitals
+  are kept. "Folder management" becomes `Folder-management.json`, the space "Document System"
+  becomes the folder `Document-System`. Names are compared without case (Windows ignores it),
+  and a clash gets a number: `Folder-management-2.json`.
+- **Ids** are GUIDs (random, version 4), for spaces and for requests. They never change on
+  rename or move.
+
 ## Space folder (shareable)
 
 A space is a folder that can live anywhere and can be kept in git. It never contains
-variable values, only their names.
+variable values, only their names. Requests are grouped by controller: one file per
+controller holds all its requests.
 
 ```
-<space>/
+Document-System/
     space.json
     environments/
-        dev.json             # one file per environment; the file stem is its id
+        dev.json                     # one file per environment; the file stem is its id
         prod.json
     collections/
-        folder.json          # root folder: order of top-level items
-        users/
-            folder.json      # folder name, order, shared headers and auth
-            create-user.json # one request per file
-            search-users.json
+        folder.json                  # optional: order, shared headers and auth for everything
+        Folder-management.json       # a controller and all its requests
+        Document-management.json
+        Admin/                       # optional grouping folder
+            folder.json              # optional: name, order, shared headers and auth
+            Users.json
 ```
 
 ### `space.json`
 
 | Field | Type | Notes |
 |---|---|---|
-| `id` | string | Stable id; the key for local values. Never changes on rename or move. |
+| `id` | string | GUID; the key for local values. Never changes on rename or move. |
 | `name` | string | Display name. |
 | `defaultEnvironment` | string, optional | File stem of the environment selected on open. |
 | `globals` | list of variable keys | Space-level variables, available in every environment. |
@@ -55,27 +67,38 @@ variable values, only their names.
 A **variable key** is `{ "key": "token", "secret": true }`. Secret values go to the secrets
 store, all others to `environments.json` in the app folder.
 
-### `folder.json`
+### `folder.json` (optional)
 
-In `collections/` (the root, with an empty `name`) and in every folder below it.
-
-| Field | Type | Notes |
-|---|---|---|
-| `name` | string | Display name; the folder on disk can have a different, file-safe name. |
-| `order` | list of strings | Child file and folder names in display order. Children not listed come after, sorted by name. Reordering changes only this file. |
-| `headers` | list of name/value rows | Sent with every request below, before the request's own headers. |
-| `auth` | auth | Used by requests and subfolders below that have `inherit`. |
-
-### Request files
+In `collections/` (the root, with an empty `name`) and in any grouping folder below it.
+Without it, the folder name is the display name and children are sorted by name.
 
 | Field | Type | Notes |
 |---|---|---|
+| `name` | string | Display name. |
+| `order` | list of strings | Child controller files and folders, by file name, in display order. Children not listed come after, sorted by name. |
+| `headers` | list of name/value rows | Sent with every request below, before the controller's and the request's own. |
+| `auth` | auth | Used by controllers and requests below that have `inherit`. |
+
+### Controller files (`<Name>.json`)
+
+| Field | Type | Notes |
+|---|---|---|
+| `name` | string | Display name. |
+| `headers` | list of name/value rows | Sent with every request in the controller, after folder headers and before the request's own. |
+| `auth` | auth | Defaults to `inherit` (from the folder). |
+| `requests` | list of requests | In display order; reordering endpoints changes only this file. |
+
+A **request**:
+
+| Field | Type | Notes |
+|---|---|---|
+| `id` | string | GUID. History and (later) workflows refer to requests by id. |
 | `name` | string | Display name. |
 | `method` | string | Sent exactly as written: `GET`, `QUERY`, or any custom token. |
 | `url` | string | As typed, with `{{variables}}` unresolved. The params table is built from it. |
 | `headers` | list of name/value rows | Order, duplicates and exact casing are kept. |
 | `body` | body | See below. Allowed on every method. |
-| `auth` | auth | Defaults to `inherit`. |
+| `auth` | auth | Defaults to `inherit` (from the controller). |
 | `options` | object | `httpVersion`: `auto` (default), `http1.1` or `http2`. `verifyTls`: `false` turns TLS verification off for this request; unset uses the app setting. `streamMode`: `sse`, `ndjson`, `json-seq` or `raw`; unset detects it from `Content-Type`. |
 
 A **name/value row** is `{ "name": "Accept", "value": "application/json", "enabled": true }`.
@@ -95,7 +118,7 @@ A **name/value row** is `{ "name": "Accept", "value": "application/json", "enabl
 
 | `type` | Fields |
 |---|---|
-| `inherit` | (default) use the nearest parent folder's auth |
+| `inherit` | (default) use the nearest parent's auth: controller, then folders up to the root |
 | `none` | |
 | `basic` | `username`, `password` |
 | `bearer` | `token` |
@@ -103,6 +126,9 @@ A **name/value row** is `{ "name": "Accept", "value": "application/json", "enabl
 
 Credentials are normally `{{variables}}` that point at secret variables, so a space can be
 shared without leaking them. Literal values typed into these fields are saved as typed.
+
+Headers are sent in this order: root folder, grouping folders (outer first), controller,
+request. Disabled rows are skipped.
 
 ## App folder (local, per user)
 
@@ -132,7 +158,5 @@ Secret values are not stored here.
 
 ## Not decided yet
 
-- File and folder naming for new requests (how display names become file-safe names).
-- How the space `id` is generated (random, at least 128 bits).
 - Settings, history and secrets-store files: defined with those features.
 - Disabled query parameters: for now the URL is the only source of query parameters.

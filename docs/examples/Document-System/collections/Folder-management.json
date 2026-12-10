@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "name": "Folder management",
+  "headers": [
+    {
+      "name": "X-Api-Version",
+      "value": "{{apiVersion}}",
+      "enabled": true
+    }
+  ],
+  "auth": {
+    "type": "inherit"
+  },
+  "requests": [
+    {
+      "id": "6f1c2b9e-3d4a-4f8e-9b2c-7a5d1e0f3c48",
+      "name": "List folders",
+      "method": "GET",
+      "url": "{{baseUrl}}/folders?parent=root",
+      "headers": [],
+      "body": {
+        "type": "none"
+      },
+      "auth": {
+        "type": "inherit"
+      },
+      "options": {
+        "httpVersion": "auto"
+      }
+    },
+    {
+      "id": "a4d8e2f1-7b3c-4c9a-8e5d-2f1b6c9a0d73",
+      "name": "Create folder",
+      "method": "POST",
+      "url": "{{baseUrl}}/folders",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "enabled": true
+        },
+        {
+          "name": "X-Debug",
+          "value": "1",
+          "enabled": false
+        }
+      ],
+      "body": {
+        "type": "raw",
+        "language": "json",
+        "text": "{\n  \"name\": \"Contracts\",\n  \"parent\": \"root\"\n}"
+      },
+      "auth": {
+        "type": "inherit"
+      },
+      "options": {
+        "httpVersion": "http1.1",
+        "verifyTls": false
+      }
+    }
+  ]
+}

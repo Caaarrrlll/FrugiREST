@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "id": "3f9c2a7e5b1d4c8a9e6f0b2d4a7c1e3f",
-  "name": "Users API",
+  "id": "0b6e2f4a-8c1d-4e7b-9a3f-5d2c6e8b1f47",
+  "name": "Document System",
   "defaultEnvironment": "dev",
   "globals": [
     {
@@ -10,6 +10,10 @@
     },
     {
       "key": "uploadKey",
+      "secret": true
+    },
+    {
+      "key": "adminPassword",
       "secret": true
     }
   ]

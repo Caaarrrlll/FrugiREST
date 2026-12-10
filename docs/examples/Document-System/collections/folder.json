@@ -1,20 +1,15 @@
 {
   "schemaVersion": 1,
-  "name": "Users",
+  "name": "",
   "order": [
-    "search-users.json",
-    "create-user.json",
-    "upload-avatar.json"
+    "Folder-management.json",
+    "Document-management.json",
+    "Admin"
   ],
   "headers": [
     {
       "name": "Accept",
       "value": "application/json",
-      "enabled": true
-    },
-    {
-      "name": "X-Api-Version",
-      "value": "{{apiVersion}}",
       "enabled": true
     }
   ],

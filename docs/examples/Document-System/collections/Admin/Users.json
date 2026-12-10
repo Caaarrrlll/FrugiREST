@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "name": "Users",
+  "headers": [],
+  "auth": {
+    "type": "inherit"
+  },
+  "requests": [
+    {
+      "id": "3d7a1f9c-5e2b-4a8d-9c4e-6b1f8a2d7e39",
+      "name": "List users",
+      "method": "GET",
+      "url": "{{baseUrl}}/admin/users",
+      "headers": [],
+      "body": {
+        "type": "none"
+      },
+      "auth": {
+        "type": "inherit"
+      },
+      "options": {
+        "httpVersion": "auto"
+      }
+    }
+  ]
+}

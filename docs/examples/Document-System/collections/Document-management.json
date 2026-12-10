@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "name": "Document management",
+  "headers": [],
+  "auth": {
+    "type": "inherit"
+  },
+  "requests": [
+    {
+      "id": "c7e9b1d3-2a4f-4b8e-a6c1-9d3f5e7b2a18",
+      "name": "Search documents (streamed)",
+      "method": "QUERY",
+      "url": "{{baseUrl}}/documents/search",
+      "headers": [
+        {
+          "name": "Content-Type",
+          "value": "application/json",
+          "enabled": true
+        },
+        {
+          "name": "Accept",
+          "value": "application/x-ndjson",
+          "enabled": true
+        }
+      ],
+      "body": {
+        "type": "raw",
+        "language": "json",
+        "text": "{\n  \"filter\": \"status eq 'active'\"\n}"
+      },
+      "auth": {
+        "type": "inherit"
+      },
+      "options": {
+        "httpVersion": "auto",
+        "streamMode": "ndjson"
+      }
+    },
+    {
+      "id": "e2b5f8a1-9c6d-4e3b-b7f2-1a8d4c6e9b05",
+      "name": "Upload document",
+      "method": "PUT",
+      "url": "{{baseUrl}}/documents/42/content",
+      "headers": [],
+      "body": {
+        "type": "multipart",
+        "parts": [
+          {
+            "name": "title",
+            "kind": "text",
+            "value": "Lease agreement",
+            "enabled": true
+          },
+          {
+            "name": "file",
+            "kind": "file",
+            "path": "lease.pdf",
+            "enabled": true
+          }
+        ]
+      },
+      "auth": {
+        "type": "apiKey",
+        "name": "X-Upload-Key",
+        "value": "{{uploadKey}}",
+        "location": "header"
+      },
+      "options": {
+        "httpVersion": "http2"
+      }
+    }
+  ]
+}

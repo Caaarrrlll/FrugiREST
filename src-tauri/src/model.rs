@@ -27,7 +27,7 @@ fn yes() -> bool {
 pub struct SpaceFile {
     #[serde(default = "schema_version")]
     pub schema_version: u32,
-    /// Stable id, also the key for local values in `environments.json`. Never changes when
+    /// Stable GUID, also the key for local values in `environments.json`. Never changes when
     /// the space is renamed or moved.
     pub id: String,
     pub name: String,
@@ -60,7 +60,8 @@ pub struct VariableKey {
     pub secret: bool,
 }
 
-/// `folder.json` in `<space>/collections/` (the root) and in every folder below it.
+/// Optional `folder.json` in `<space>/collections/` (the root) and in any grouping folder
+/// below it.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FolderFile {
@@ -69,23 +70,39 @@ pub struct FolderFile {
     /// Display name. Empty for the collections root.
     #[serde(default)]
     pub name: String,
-    /// Child file and folder names in display order. Children not listed come after, sorted
-    /// by name.
+    /// Child controller files and folders, by file name, in display order. Children not
+    /// listed come after, sorted by name.
     #[serde(default)]
     pub order: Vec<String>,
-    /// Sent with every request below this folder, before the request's own headers.
+    /// Sent with every request below this folder, before the controller's and request's own.
     #[serde(default)]
     pub headers: Vec<NameValue>,
     #[serde(default)]
     pub auth: Auth,
 }
 
-/// One request per file, `<folder>/<stem>.json`.
+/// A controller: `<folder>/<Name>.json` with all its requests, in display order.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct RequestFile {
+pub struct ControllerFile {
     #[serde(default = "schema_version")]
     pub schema_version: u32,
+    pub name: String,
+    /// Sent with every request in this controller, before the request's own headers.
+    #[serde(default)]
+    pub headers: Vec<NameValue>,
+    #[serde(default)]
+    pub auth: Auth,
+    #[serde(default)]
+    pub requests: Vec<Request>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Request {
+    /// Stable GUID: history and workflows keep pointing at the request when it is renamed or
+    /// moved to another controller.
+    pub id: String,
     pub name: String,
     /// Sent exactly as written: standard, `QUERY` or any custom token.
     pub method: String,

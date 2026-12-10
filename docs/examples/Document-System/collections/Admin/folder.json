@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "name": "Admin",
+  "order": [
+    "Users.json"
+  ],
+  "headers": [],
+  "auth": {
+    "type": "basic",
+    "username": "admin",
+    "password": "{{adminPassword}}"
+  }
+}

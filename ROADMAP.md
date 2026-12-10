@@ -342,6 +342,9 @@ Only once there is a real need.
   - Pre-commit check that refuses to push if any environment file or request contains a value
     marked secret.
   - Simple flows only (pull, review, apply, commit, push); conflicts resolved in the diff view.
+  - Explore sync ideas that avoid git conflicts on shared controller files, e.g. merging per
+    request (by request id) instead of per text line, so two people editing different
+    endpoints of one controller never conflict.
     Use the system `git` or a library (`git2` / `go-git`), decided when we get there.
 - CLI runner for CI that runs collections and workflows from the same plain files.
 - Proxy capture (record traffic into a collection).
@@ -394,8 +397,13 @@ Only once there is a real need.
 
 **JSON** for all app-managed files. It parses noticeably faster than YAML (simpler grammar,
 faster parsers in both Rust and Go; the main Rust YAML crate `serde_yaml` is also no longer
-maintained). Pretty-printed with sorted keys and one request per file, JSON still diffs well in
-git. The trade-off is no comments in these files.
+maintained). Pretty-printed with a fixed field order, JSON still diffs well in git. The
+trade-off is no comments in these files.
+
+Requests are stored **one file per controller** (all endpoints of e.g. `Folder-management.json`
+in one file), which is concise and matches OpenAPI tags in Phase 2 imports. Trade-off,
+accepted: two people editing different endpoints of the same controller in git are more likely
+to get a merge conflict than with one file per request.
 
 YAML is still read where users write or bring files themselves: OpenAPI imports and Phase 4
 mock definitions. Speed matters less there because those files are loaded once.
@@ -403,17 +411,18 @@ mock definitions. Speed matters less there because those files are loaded once.
 Layout (field-level formats in [docs/file-formats.md](docs/file-formats.md)):
 
 ```
-<space>/
-    space.json               # id, name, default env, global variable keys
+Document-System/                 # space folder, named after the space
+    space.json                   # id, name, default env, global variable keys
     environments/
-        dev.json             # variable keys only, no values
+        dev.json                 # variable keys only, no values
         prod.json
     collections/
-        folder.json          # root: order of top-level items
-        users/
-            folder.json      # folder-level auth/headers
-            get-user.json    # one request per file
-            create-user.json
+        folder.json              # optional: order, shared headers/auth
+        Folder-management.json   # one controller with all its requests
+        Document-management.json
+        Admin/                   # optional grouping folder
+            folder.json
+            Users.json
     workflows/
         login-and-list.json
     mocks/
@@ -532,6 +541,7 @@ in the spike:
 | UI / runtime stack | **Decided** | **Tauri 2** (Rust). Wails v3 was the runner-up; Electron and Odin ruled out. See docs/phase0-stack-comparison.md |
 | HTTP engine | **Decided** | **libcurl** (`curl` crate): exact header casing, removable default headers, wire-level debug output. Must stream and cancel |
 | Storage format | **Decided** | **JSON** (faster parsing); YAML only for user-written mocks and imports |
+| Collection layout | **Decided** | One file per controller with all its requests, optional grouping folders; file names from display names; GUID ids for spaces and requests. See docs/file-formats.md |
 | Secrets storage | **Decided** | User choice in the first-run setup (changeable in settings): OS keychain (default when installed) or local encrypted file with a master password (default for portable) |
 | First-run setup | **Decided** | One in-app setup screen on first start, for installed and portable builds alike (not installer pages). Asks: secrets store, spaces folder |
 | Code signing | Parked | Decide when the CI build pipelines are set up |

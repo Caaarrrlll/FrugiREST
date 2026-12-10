@@ -379,15 +379,16 @@ git. The trade-off is no comments in these files.
 YAML is still read where users write or bring files themselves: OpenAPI imports and Phase 4
 mock definitions. Speed matters less there because those files are loaded once.
 
-Draft layout:
+Layout (field-level formats in [docs/file-formats.md](docs/file-formats.md)):
 
 ```
 <space>/
-    space.json               # name, settings, default env
+    space.json               # id, name, default env, global variable keys
     environments/
-        dev.json             # non-secret variables only
+        dev.json             # variable keys only, no values
         prod.json
     collections/
+        folder.json          # root: order of top-level items
         users/
             folder.json      # folder-level auth/headers
             get-user.json    # one request per file
@@ -436,8 +437,11 @@ can live anywhere.
   "schemaVersion": 1,
   "spaces": {
     "<space-id>": {
-      "dev":  { "baseUrl": "https://dev.example.org", "userId": "42" },
-      "prod": { "baseUrl": "https://api.example.org" }
+      "globals": { "apiVersion": "2" },
+      "environments": {
+        "dev":  { "baseUrl": "https://dev.example.org", "userId": "42" },
+        "prod": { "baseUrl": "https://api.example.org" }
+      }
     }
   }
 }

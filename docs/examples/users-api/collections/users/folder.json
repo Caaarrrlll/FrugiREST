@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "name": "Users",
+  "order": [
+    "search-users.json",
+    "create-user.json",
+    "upload-avatar.json"
+  ],
+  "headers": [
+    {
+      "name": "Accept",
+      "value": "application/json",
+      "enabled": true
+    },
+    {
+      "name": "X-Api-Version",
+      "value": "{{apiVersion}}",
+      "enabled": true
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "token": "{{token}}"
+  }
+}

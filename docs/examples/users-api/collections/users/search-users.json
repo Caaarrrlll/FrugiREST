@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "name": "Search users (streamed)",
+  "method": "QUERY",
+  "url": "{{baseUrl}}/users/search",
+  "headers": [
+    {
+      "name": "Content-Type",
+      "value": "application/json",
+      "enabled": true
+    },
+    {
+      "name": "Accept",
+      "value": "application/x-ndjson",
+      "enabled": true
+    }
+  ],
+  "body": {
+    "type": "raw",
+    "language": "json",
+    "text": "{\n  \"filter\": \"status eq 'active'\"\n}"
+  },
+  "auth": {
+    "type": "inherit"
+  },
+  "options": {
+    "httpVersion": "auto",
+    "streamMode": "ndjson"
+  }
+}

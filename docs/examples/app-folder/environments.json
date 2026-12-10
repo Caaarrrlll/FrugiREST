@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "spaces": {
+    "3f9c2a7e5b1d4c8a9e6f0b2d4a7c1e3f": {
+      "globals": {
+        "apiVersion": "2"
+      },
+      "environments": {
+        "dev": {
+          "baseUrl": "https://dev.example.org"
+        },
+        "prod": {
+          "baseUrl": "https://api.example.org"
+        }
+      }
+    }
+  }
+}

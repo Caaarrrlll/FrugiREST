@@ -7,7 +7,7 @@ Guidance for Claude Code when working in this folder.
 - **Phase:** Phase 1 (MVP) started: Tauri 2 + Angular scaffold at the repo root (`src/`
   Angular, `src-tauri/` Rust), CI in `.github/workflows/ci.yml`. Phase 0 done (only a
   cold-start check after a reboot is still to do). Throwaway prototypes live
-  in `spikes/` (Tauri 2 and Wails v3 spikes, Node test server, UI benchmark). `spikes/` is
+  in `spikes/` (Tauri 2 spike, Node test server, UI benchmark; the Wails spike was deleted). `spikes/` is
   **local only and git-ignored**: the repo is for the production app. Results that matter go
   in [docs/phase0-stack-comparison.md](docs/phase0-stack-comparison.md).
 - **Name:** **FrugiREST**. (The spikes in `spikes/` still use the old working title

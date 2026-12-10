@@ -48,13 +48,16 @@ jobs:
         run: cargo test
 
       # ---- Live engine tests against the local test server ----
-      - name: Start test server
+      # One step: the runner stops background processes when the step that started them ends.
+      - name: Live engine tests
         shell: pwsh
         run: |
-            Start-Process -FilePath node `
+            # Start the test server
+            $server = Start-Process -FilePath node `
                 -ArgumentList "test-server/server.mjs" `
                 -RedirectStandardOutput test-server.log `
-                -NoNewWindow
+                -NoNewWindow `
+                -PassThru
 
             # Wait until the TLS port (the last one to start) accepts connections
             $deadline = (Get-Date).AddSeconds(30)
@@ -66,6 +69,10 @@ jobs:
                 Start-Sleep -Seconds 1
             }
 
-      - name: Live engine tests
-        working-directory: src-tauri
-        run: cargo test --test http_live -- --ignored --test-threads 1
+            # Run the tests, then stop the server
+            Push-Location src-tauri
+            cargo test --test http_live -- --ignored --test-threads 1
+            $testExit = $LASTEXITCODE
+            Pop-Location
+            Stop-Process -Id $server.Id
+            exit $testExit

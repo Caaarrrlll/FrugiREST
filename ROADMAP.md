@@ -88,6 +88,20 @@ Exit: decisions recorded in this file, stack spike kept for reference.
 
 Goal: a fast, usable REST client for daily work, including streaming APIs.
 
+**Progress:**
+
+- [x] App scaffold: Tauri 2 + Angular, CI on Windows.
+- [x] File formats for spaces and local values: [docs/file-formats.md](docs/file-formats.md).
+- [x] HTTP engine (libcurl): any method with a body, exact headers, wire view, HTTP/1.1, h2c
+  and HTTP/2 over TLS, streaming (SSE, NDJSON, JSON-seq, raw), cancel, 8 ms batching with a
+  256 KB cap per batch (the transfer pauses until a full batch is sent). Live tests in CI.
+- [ ] UI layout (sidebar, request pane, response pane, environment switcher).
+- [ ] Single request and response, including streaming, in the real UI.
+- [ ] Spaces and collections on disk.
+- [ ] Environments and `{{variables}}`.
+- [ ] Secrets store and first-run setup.
+- [ ] Settings and packaging.
+
 ### Requests
 
 - Methods: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS, **QUERY**, plus free-text custom

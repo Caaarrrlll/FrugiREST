@@ -30,6 +30,15 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
+Live engine tests need the local test server (streaming endpoints, echo, HTTP/2 and TLS ports;
+it creates a self-signed certificate on first start with `openssl`):
+
+```powershell
+node test-server/server.mjs
+cd src-tauri
+cargo test --test http_live -- --ignored --test-threads 1
+```
+
 ## Licence
 
 GPL-3.0-or-later, see [LICENSE](LICENSE). Contributions: see [CONTRIBUTING.md](CONTRIBUTING.md).

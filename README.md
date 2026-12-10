@@ -31,10 +31,14 @@ cargo test
 ```
 
 Live engine tests need the local test server (streaming endpoints, echo, HTTP/2 and TLS ports;
-it creates a self-signed certificate on first start with `openssl`):
+see [test-server/README.md](test-server/README.md)). Start it in one terminal, run the tests in
+another:
 
 ```powershell
-node test-server/server.mjs
+npm run test-server
+```
+
+```powershell
 cd src-tauri
 cargo test --test http_live -- --ignored --test-threads 1
 ```
